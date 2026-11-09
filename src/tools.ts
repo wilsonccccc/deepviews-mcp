@@ -1,3 +1,4 @@
+import { applicableCommonEquity, reportedTotalDebt, reportedNoncontrollingInterest, noncontrollingInterestBasis } from "./financial-applicability.js";
 /**
  * DeepViews MCP Tools
  *
@@ -369,17 +370,19 @@ export async function handleAnalyzeCompany(ticker: string): Promise<string> {
   lines.push("--- Balance Sheet ---");
   lines.push(line("Total Assets", fmtMoney(safeNum(latestBS.TotalAssets ?? latestBS.Assets))));
   lines.push(line("Total Equity", fmtMoney(safeNum(latestBS.TotalEquity ?? latestBS.StockholdersEquity))));
-  lines.push(line("Total Debt", fmtMoney(safeNum(latestBS.TotalDebt ?? latestBS.LongTermDebt))));
+  lines.push(line("Total Debt", fmtMoney(reportedTotalDebt(latestBS))));
   lines.push(line("Cash & Equivalents", fmtMoney(safeNum(latestBS.CashAndEquivalents ?? latestBS.Cash))));
 
-  const equity = safeNum(latestBS.TotalEquity ?? latestBS.StockholdersEquity);
-  const debt = safeNum(latestBS.TotalDebt ?? latestBS.LongTermDebt);
-  if (equity && equity > 0 && debt !== null) {
-    lines.push(line("Debt/Equity", fmt(debt / equity)));
-  }
-  if (equity && equity > 0 && ni !== null) {
-    lines.push(line("Return on Equity", fmtPct(ni / equity)));
-  }
+  const equity = applicableCommonEquity(latestBS);
+  const debt = reportedTotalDebt(latestBS);
+  const nci = reportedNoncontrollingInterest(latestBS);
+  const nciBasis = noncontrollingInterestBasis(latestBS);
+  lines.push(line("Noncontrolling Interest (book proxy)", fmtMoney(nci)));
+  lines.push(line("NCI Basis", nciBasis === 'reported-book-proxy' ? 'Reported balance-sheet book amount, not market value' : nciBasis === 'unreported-zero-assumption' ? 'Not separately reported; zero-adjustment assumption, not verified economic zero' : 'Unavailable: conflicting or invalid reported balances'));
+  lines.push(line("Common Equity (applicable)", fmtMoney(equity)));
+  lines.push(line("Debt/Equity", equity !== null && debt !== null ? fmt(debt / equity) : "N/A"));
+  lines.push(line("Return on Equity", equity !== null && ni !== null ? fmtPct(ni / equity) : "N/A"));
+  if (equity === null) lines.push("Equity basis: common-share denominator unavailable; ROE and D/E are not computed from reported total equity.");
 
   lines.push("");
   lines.push("--- Cash Flow ---");
@@ -503,6 +506,8 @@ export async function handleCalculateDcf(args: {
     ...(waccDetail ? [line("Beta", fmt(safeNum(waccDetail.beta)))] : []),
     line("Projection Period", `${inputs.projectionYears ?? "?"} years`),
     line("Net Debt", fmtMoney(safeNum(inputs.netDebt))),
+    line("Noncontrolling Interest (book proxy)", fmtMoney(safeNum(inputs.noncontrollingInterest))),
+    line("Common Equity Bridge", "EV - net debt - noncontrolling interest (book proxy); NCI is not part of net debt"),
     line("Shares Outstanding", `${((safeNum(inputs.sharesOutstanding) ?? 0) / 1e6).toFixed(1)}M`),
     ...(overriddenNames.length > 0 ? [line("Overridden Inputs", `${overriddenNames.join(", ")} (others are the /dcf page defaults)`)] : []),
     "",

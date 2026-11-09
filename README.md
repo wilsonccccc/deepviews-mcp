@@ -4,6 +4,11 @@
 
 # DeepViews MCP
 
+> **Financial correctness release 1.1.4**: the official release package includes NCI book-proxy inputs and common-equity applicability guards for ROE/D/E. The npm registry currently remains at1.1.3. Use the official GitHub release artifact below, then restart your MCP client:
+>
+> `npx -y https://github.com/Rswcf/deepviews-mcp/releases/download/v1.1.4/deepviews-mcp-1.1.4.tgz`
+
+
 **Free SEC-EDGAR fundamentals, DCF valuation and WACC for Claude, Cursor, VS Code and any MCP client. No API key.**
 
 [![npm](https://img.shields.io/npm/v/deepviews-mcp?color=f5a824&label=npm)](https://www.npmjs.com/package/deepviews-mcp)
