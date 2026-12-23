@@ -11,6 +11,8 @@
 
 **Free SEC-EDGAR fundamentals, DCF valuation and WACC for Claude, Cursor, VS Code and any MCP client. No API key.**
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-rswcf-deepviews-mcp-a7f461ec/badge.svg)](https://www.tensorblock.co/mcp/servers/github-rswcf-deepviews-mcp-a7f461ec)
+
 [![npm](https://img.shields.io/npm/v/deepviews-mcp?color=f5a824&label=npm)](https://www.npmjs.com/package/deepviews-mcp)
 [![npm downloads](https://img.shields.io/npm/dm/deepviews-mcp?color=f5a824)](https://www.npmjs.com/package/deepviews-mcp)
 [![MCP Registry](https://img.shields.io/badge/MCP%20Registry-io.github.Rswcf%2Fdeepviews-0b0e13)](https://registry.modelcontextprotocol.io/v0/servers?search=io.github.Rswcf/deepviews)
